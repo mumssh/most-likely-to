@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Most Likely To... (Point-on-Three)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    header {
+      margin-top: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.25rem;
+      padding: 2rem 1.5rem;
+      width: 100%;
+      max-width: 480px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+      margin: 1.5rem 0;
+      transition: transform 0.15s ease;
+    }
+
+    .prompt-text {
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .shuffling {
+      opacity: 0.65;
+      transform: scale(0.98);
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 0.95rem;
+      padding: 0.75rem;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .rules {
+      font-size: 0.78rem;
+      color: var(--muted);
+      max-width: 420px;
+      line-height: 1.45;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">Point-on-Three</div>
+    <h1>Who at this table is most likely to...</h1>
+  </header>
+
+  <main class="card" id="card">
+    <p class="prompt-text" id="prompt">Loading prompt...</p>
+  </main>
+
+  <section class="controls">
+    <button class="btn-primary" id="nextBtn" onclick="spinRandomizer()">🎲 Next Prompt</button>
+    <button class="btn-secondary" id="countdownBtn" onclick="runCountdown()">👉 Count "1, 2, 3 — POINT!"</button>
+    <div class="meta" id="counter">Prompt 1 of 39</div>
+  </section>
+
+  <footer class="rules">
+    Count <strong>1, 2, 3</strong> and point! Most fingers pointed at them gives a 10-second defense while taking a sip, then passes the phone.
+  </footer>
+
+  <script>
+    const prompts = [
+      "...accidentally leave their mic unmuted while singing or eating?",
+      "...book a spontaneous flight tonight because of a seat sale?",
+      "...go back to the buffet table four times for dessert?",
+      "...reply 'Sounds good!' to a message they didn't actually read?",
+      "...show up to a video call looking camera-ready on top, while wearing pajama pants underneath?",
+      "...say 'Sorry, I was talking on mute' at least three times in a single week?",
+      "...have 47 browser tabs open at any given moment—and know where every single one is?",
+      "...send a risky chat message to the wrong group and frantically hit delete?",
+      "...reply 'Per my last email' with the sweetest smile on their face?",
+      "...join a meeting two minutes early just to awkwardly stare at the screen in silence?",
+      "...use 'Let's circle back on that' as a polite way to say 'Never'?",
+      "...accidentally share the wrong screen during a live presentation?",
+      "...survive an entire shift fueled solely by iced coffee and sheer willpower?",
+      "...actually read the entire Terms & Conditions before clicking 'I Agree'?",
+      "...turn a 15-minute quick sync into a 45-minute deep dive?",
+      "...forget what day of the week it is by Wednesday afternoon?",
+      "...already be planning tomorrow's lunch while eating today's merienda?",
+      "...say 'I'm so full' and then immediately reach for another plate of dessert?",
+      "...bring Tupperware to a buffet 'just in case'?",
+      "...order the exact same thing every single time at a restaurant?",
+      "...take 20 photos of the food before letting anyone touch a fork?",
+      "...get 'hangry' if a meeting runs five minutes past mealtime?",
+      "...spill something on their shirt within the first ten minutes of eating?",
+      "...insist on splitting the bill down to the exact centavo?",
+      "...arrive at the airport four hours before boarding just to be safe?",
+      "...pack five extra outfits for a two-day weekend trip?",
+      "...get lost even while actively using Google Maps?",
+      "...say 'I'm on my way!' while still stepping out of the shower?",
+      "...leave 3,000 unread emails in their personal inbox without a shred of stress?",
+      "...fall asleep five minutes into a movie they insisted on watching?",
+      "...impulse-buy something at 2:00 AM during a midnight online sale?",
+      "...forget why they walked into a room the second they cross the doorway?",
+      "...befriend a stray dog or cat before greeting the humans at a party?",
+      "...have their phone battery permanently hovering at 4%?",
+      "...win an argument using a spreadsheet and color-coded receipts?",
+      "...survive a zombie apocalypse purely through over-preparation?",
+      "...accidentally become the main character in a completely ordinary situation?",
+      "...keep a straight face during the most chaotic moment at work?",
+      "...remember a random obscure fact from five years ago, but forget what they ate for breakfast?"
+    ];
+
+    let remaining = [...prompts];
+    let usedCount = 0;
+    let isSpinning = false;
+
+    const promptEl = document.getElementById("prompt");
+    const cardEl = document.getElementById("card");
+    const counterEl = document.getElementById("counter");
+    const countdownBtn = document.getElementById("countdownBtn");
+
+    function pickPrompt() {
+      if (remaining.length === 0) {
+        remaining = [...prompts];
+        usedCount = 0;
+      }
+      const index = Math.floor(Math.random() * remaining.length);
+      const chosen = remaining.splice(index, 1)[0];
+      usedCount++;
+      counterEl.textContent = `Prompt ${usedCount} of ${prompts.length}`;
+      return chosen;
+    }
+
+    function spinRandomizer() {
+      if (isSpinning) return;
+      isSpinning = true;
+      cardEl.classList.add("shuffling");
+
+      let ticks = 0;
+      const maxTicks = 8;
+      const interval = setInterval(() => {
+        promptEl.textContent = prompts[Math.floor(Math.random() * prompts.length)];
+        ticks++;
+        if (ticks >= maxTicks) {
+          clearInterval(interval);
+          promptEl.textContent = pickPrompt();
+          cardEl.classList.remove("shuffling");
+          isSpinning = false;
+        }
+      }, 55);
+    }
+
+    function runCountdown() {
+      countdownBtn.disabled = true;
+      const steps = ["1...", "2...", "3...", "👉 POINT!"];
+      let i = 0;
+      countdownBtn.textContent = steps[i];
+
+      const timer = setInterval(() => {
+        i++;
+        if (i < steps.length) {
+          countdownBtn.textContent = steps[i];
+        } else {
+          clearInterval(timer);
+          setTimeout(() => {
+            countdownBtn.textContent = '👉 Count "1, 2, 3 — POINT!"';
+            countdownBtn.disabled = false;
+          }, 1500);
+        }
+      }, 650);
+    }
+
+    // Automatically run on page load
+    window.addEventListener("DOMContentLoaded", spinRandomizer);
+  </script>
+</body>
+</html>
